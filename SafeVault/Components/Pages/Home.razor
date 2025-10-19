@@ -1,0 +1,56 @@
+﻿@page "/"
+
+<PageTitle>SafeVault - Secure Data Management</PageTitle>
+
+<h1>Welcome to SafeVault</h1>
+
+<div class="alert alert-info" role="alert">
+    <h4 class="alert-heading">🔒 Secure Web Application</h4>
+    <p>SafeVault is designed with security as a top priority. This application demonstrates:</p>
+    <ul>
+        <li><strong>Input Validation:</strong> All user inputs are validated and sanitized to prevent XSS attacks</li>
+        <li><strong>SQL Injection Prevention:</strong> Parameterized queries protect against SQL injection</li>
+        <li><strong>Secure Coding Practices:</strong> Implementation follows OWASP security guidelines</li>
+        <li><strong>Comprehensive Testing:</strong> Unit tests verify security measures are effective</li>
+    </ul>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📝 User Management</h5>
+                <p class="card-text">Register new users with secure input validation and view all registered users.</p>
+                <a href="/users" class="btn btn-primary">Go to User Management</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">🧪 Security Tests</h5>
+                <p class="card-text">Run comprehensive security tests to verify protection against XSS and SQL injection attacks.</p>
+                <p class="text-muted">Run tests using: <code>dotnet test</code></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5">
+    <h3>Security Features Implemented</h3>
+    <div class="row">
+        <div class="col-md-4">
+            <h5>✓ Input Validation</h5>
+            <p>Regex-based validation ensures only safe characters are accepted.</p>
+        </div>
+        <div class="col-md-4">
+            <h5>✓ HTML Encoding</h5>
+            <p>All user inputs are HTML-encoded to prevent XSS attacks.</p>
+        </div>
+        <div class="col-md-4">
+            <h5>✓ Parameterized Queries</h5>
+            <p>Entity Framework Core uses parameterized queries by default.</p>
+        </div>
+    </div>
+</div>
