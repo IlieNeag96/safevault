@@ -1,0 +1,114 @@
+@page "/profile"
+@using SafeVault.Models
+@using SafeVault.Services
+@inject AuthStateService AuthState
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>My Profile - SafeVault</PageTitle>
+
+@if (!AuthState.IsAuthenticated)
+{
+    <div class="alert alert-warning">
+        <p>You must be logged in to view this page.</p>
+        <a href="/login" class="btn btn-primary">Login</a>
+    </div>
+}
+else if (AuthState.CurrentUser != null)
+{
+    <div class="container mt-4">
+        <h1>My Profile</h1>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3>User Information</h3>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3"><strong>User ID:</strong></div>
+                    <div class="col-md-9">@AuthState.CurrentUser.UserID</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3"><strong>Username:</strong></div>
+                    <div class="col-md-9">@AuthState.CurrentUser.Username</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3"><strong>Email:</strong></div>
+                    <div class="col-md-9">@AuthState.CurrentUser.Email</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3"><strong>Role:</strong></div>
+                    <div class="col-md-9">
+                        @if (AuthState.CurrentUser.Role == UserRole.Admin)
+                        {
+                            <span class="badge bg-danger">Admin</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">User</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3"><strong>Status:</strong></div>
+                    <div class="col-md-9">
+                        @if (AuthState.CurrentUser.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3"><strong>Account Created:</strong></div>
+                    <div class="col-md-9">@AuthState.CurrentUser.CreatedAt.ToString("MMMM dd, yyyy")</div>
+                </div>
+
+                @if (AuthState.CurrentUser.LastLogin.HasValue)
+                {
+                    <div class="row mb-3">
+                        <div class="col-md-3"><strong>Last Login:</strong></div>
+                        <div class="col-md-9">@AuthState.CurrentUser.LastLogin.Value.ToString("MMMM dd, yyyy HH:mm")</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h4>Account Permissions</h4>
+            <ul class="list-group">
+                <li class="list-group-item">✓ View your profile</li>
+                @if (AuthState.IsAdmin)
+                {
+                    <li class="list-group-item">✓ Manage all users</li>
+                    <li class="list-group-item">✓ Access admin dashboard</li>
+                    <li class="list-group-item">✓ Create and delete users</li>
+                    <li class="list-group-item">✓ Modify user roles</li>
+                }
+                else
+                {
+                    <li class="list-group-item text-muted">✗ User management (Admin only)</li>
+                    <li class="list-group-item text-muted">✗ Admin dashboard (Admin only)</li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!AuthState.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+}

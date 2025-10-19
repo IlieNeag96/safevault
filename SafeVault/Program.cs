@@ -18,6 +18,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Add services
 builder.Services.AddScoped<InputValidationService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<PasswordHashingService>();
+builder.Services.AddScoped<AuthenticationService>();
+builder.Services.AddScoped<AuthorizationService>();
+builder.Services.AddScoped<AuthStateService>();
 
 var app = builder.Build();
 

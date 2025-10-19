@@ -2,13 +2,35 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using SafeVault.Models
 @using SafeVault.Services
+@inject AuthenticationService AuthService
 @inject UserService UserService
+@inject AuthStateService AuthState
+@inject NavigationManager Navigation
 @rendermode InteractiveServer
 
 <PageTitle>User Management - SafeVault</PageTitle>
 
-<h1>User Management</h1>
-<p>Secure user registration with input validation and SQL injection protection</p>
+@if (!AuthState.IsAuthenticated)
+{
+    <div class="alert alert-warning">
+        <h4>Access Denied</h4>
+        <p>You must be logged in to view this page.</p>
+        <a href="/login" class="btn btn-primary">Login</a>
+    </div>
+}
+else if (!AuthState.IsAdmin)
+{
+    <div class="alert alert-danger">
+        <h4>Admin Access Required</h4>
+        <p>Only administrators can access the user management page.</p>
+        <a href="/profile" class="btn btn-primary">View My Profile</a>
+        <a href="/" class="btn btn-secondary">Go Home</a>
+    </div>
+}
+else
+{
+    <h1>User Management</h1>
+    <p>Secure user registration with authentication, input validation and SQL injection protection</p>
 
 <div class="row">
     <div class="col-md-6">
@@ -26,6 +48,23 @@
                 <InputText id="email" type="email" class="form-control" @bind-Value="userInput.Email" />
             </div>
 
+            <div class="mb-3">
+                <label for="password" class="form-label">Password:</label>
+                <InputText id="password" type="password" class="form-control" @bind-Value="userInput.Password" />
+                <div class="form-text">
+                    Minimum 8 characters with uppercase, lowercase, digit, and special character
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="role" class="form-label">Role:</label>
+                <InputSelect id="role" class="form-select" @bind-Value="userInput.Role">
+                    <option value="@UserRole.User">User</option>
+                    <option value="@UserRole.Admin">Admin</option>
+                </InputSelect>
+                <div class="form-text">Select user role (User or Admin)</div>
+            </div>
+
             <button type="submit" class="btn btn-primary" disabled="@isProcessing">
                 @if (isProcessing)
                 {
@@ -34,7 +73,7 @@
                 }
                 else
                 {
-                    <span>Submit</span>
+                    <span>Register User</span>
                 }
             </button>
         </EditForm>
@@ -65,6 +104,9 @@
                         <th>ID</th>
                         <th>Username</th>
                         <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -74,6 +116,27 @@
                             <td>@user.UserID</td>
                             <td>@user.Username</td>
                             <td>@user.Email</td>
+                            <td>
+                                @if (user.Role == UserRole.Admin)
+                                {
+                                    <span class="badge bg-danger">Admin</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">User</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td>@user.CreatedAt.ToString("yyyy-MM-dd")</td>
                         </tr>
                     }
                 </tbody>
@@ -85,13 +148,17 @@
 <div class="mt-5">
     <h4>Security Features Implemented:</h4>
     <ul>
+        <li>✓ BCrypt password hashing with salt</li>
+        <li>✓ Password strength validation</li>
         <li>✓ Input validation to prevent XSS attacks</li>
         <li>✓ HTML encoding of user inputs</li>
         <li>✓ Parameterized queries to prevent SQL injection</li>
         <li>✓ Regex-based validation for username and email formats</li>
         <li>✓ Detection and blocking of dangerous patterns</li>
+        <li>✓ Role-based access control (RBAC)</li>
     </ul>
 </div>
+}
 
 @code {
     private UserInput userInput = new();
@@ -102,6 +169,19 @@
 
     protected override async Task OnInitializedAsync()
     {
+        // Redirect if not authenticated or not admin
+        if (!AuthState.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        if (!AuthState.IsAdmin)
+        {
+            // Let the UI show the access denied message
+            return;
+        }
+
         await LoadUsers();
     }
 
@@ -112,11 +192,19 @@
 
         try
         {
-            var result = await UserService.CreateUserAsync(userInput.Username, userInput.Email);
+            var request = new RegisterRequest
+            {
+                Username = userInput.Username,
+                Email = userInput.Email,
+                Password = userInput.Password,
+                Role = userInput.Role
+            };
+
+            var result = await AuthService.RegisterAsync(request);
 
             if (result.IsSuccess)
             {
-                message = $"User '{result.Data!.Username}' created successfully!";
+                message = $"User '{result.Data!.Username}' registered successfully with role: {result.Data.Role}!";
                 alertClass = "alert-success";
                 userInput = new UserInput(); // Reset form
                 await LoadUsers(); // Refresh list
@@ -156,5 +244,7 @@
     {
         public string Username { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public UserRole Role { get; set; } = UserRole.User;
     }
 }

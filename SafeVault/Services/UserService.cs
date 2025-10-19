@@ -20,6 +20,7 @@ public class UserService
 
     /// <summary>
     /// Creates a new user with validated inputs (prevents SQL injection via parameterized queries)
+    /// Note: This method is for creating users WITHOUT authentication. For user registration with passwords, use AuthenticationService.
     /// </summary>
     public async Task<Result<User>> CreateUserAsync(string username, string email)
     {
@@ -49,7 +50,11 @@ public class UserService
         var user = new User
         {
             Username = usernameValidation.SanitizedValue!,
-            Email = emailValidation.SanitizedValue!
+            Email = emailValidation.SanitizedValue!,
+            PasswordHash = string.Empty, // No password for simple user creation
+            Role = UserRole.User,
+            CreatedAt = DateTime.UtcNow,
+            IsActive = true
         };
 
         _context.Users.Add(user);
@@ -75,6 +80,11 @@ public class UserService
         var user = await _context.Users
             .FirstOrDefaultAsync(u => u.Username == validation.SanitizedValue);
 
+        if (user != null)
+        {
+            user.PasswordHash = string.Empty; // Never expose password hash
+        }
+
         return user;
     }
 
@@ -94,6 +104,11 @@ public class UserService
         var user = await _context.Users
             .FirstOrDefaultAsync(u => u.Email == validation.SanitizedValue);
 
+        if (user != null)
+        {
+            user.PasswordHash = string.Empty; // Never expose password hash
+        }
+
         return user;
     }
 
@@ -102,7 +117,15 @@ public class UserService
     /// </summary>
     public async Task<List<User>> GetAllUsersAsync()
     {
-        return await _context.Users.ToListAsync();
+        var users = await _context.Users.ToListAsync();
+        
+        // Don't expose password hashes
+        foreach (var user in users)
+        {
+            user.PasswordHash = string.Empty;
+        }
+        
+        return users;
     }
 
     /// <summary>
@@ -134,6 +157,8 @@ public class UserService
 
         await _context.SaveChangesAsync();
 
+        // Don't return password hash
+        user.PasswordHash = string.Empty;
         return Result<User>.Success(user);
     }
 
