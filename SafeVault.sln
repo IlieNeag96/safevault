@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SafeVault", "SafeVault\SafeVault.csproj", "{1E617DA1-F939-4DDB-8415-48E567B45E3F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SafeVault.Tests", "SafeVault.Tests\SafeVault.Tests.csproj", "{E5533354-19D8-4C9A-8C70-D82988C10F64}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{1E617DA1-F939-4DDB-8415-48E567B45E3F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1E617DA1-F939-4DDB-8415-48E567B45E3F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1E617DA1-F939-4DDB-8415-48E567B45E3F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5533354-19D8-4C9A-8C70-D82988C10F64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5533354-19D8-4C9A-8C70-D82988C10F64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5533354-19D8-4C9A-8C70-D82988C10F64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5533354-19D8-4C9A-8C70-D82988C10F64}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
